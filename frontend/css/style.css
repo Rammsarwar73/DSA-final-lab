@@ -1,0 +1,266 @@
+/* ── Base ────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: #080d1a;
+    color: #e2e8f0;
+    min-height: 100vh;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 6px; }
+::-webkit-scrollbar-track { background: #0f172a; }
+::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.header-glass {
+    background: rgba(8, 13, 26, 0.92);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.logo-gradient { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+
+.status-pill {
+    background: rgba(30,41,59,0.8);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 9999px;
+    padding: 6px 12px;
+}
+
+/* ── Tab navigation ──────────────────────────────────────────────────────── */
+.nav-bar {
+    background: rgba(8, 13, 26, 0.8);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.tab-btn {
+    padding: 14px 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #64748b;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    cursor: pointer;
+}
+.tab-btn:hover { color: #e2e8f0; }
+.tab-btn--active {
+    color: #ffffff;
+    border-bottom-color: #3b82f6;
+}
+
+/* ── Panel (card container) ──────────────────────────────────────────────── */
+.panel {
+    background: #0d1526;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 1rem;
+    padding: 1.25rem;
+}
+
+/* ── Stat cards ──────────────────────────────────────────────────────────── */
+.stat-card {
+    position: relative;
+    background: #0d1526;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+}
+
+/* Colored top accent bar */
+.stat-accent {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+}
+.stat-accent-blue   { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.stat-accent-violet { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+.stat-accent-emerald{ background: linear-gradient(90deg, #10b981, #34d399); }
+.stat-accent-amber  { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+
+/* Icon box in stat card */
+.stat-icon {
+    width: 2rem; height: 2rem;
+    border-radius: 0.5rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.stat-icon-blue    { background: rgba(59,130,246,0.12); color: #60a5fa; }
+.stat-icon-violet  { background: rgba(139,92,246,0.12); color: #a78bfa; }
+.stat-icon-emerald { background: rgba(16,185,129,0.12); color: #34d399; }
+.stat-icon-amber   { background: rgba(245,158,11,0.12); color: #fbbf24; }
+
+/* ── DSA component cards ─────────────────────────────────────────────────── */
+.dsa-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255,255,255,0.07);
+    background: rgba(255,255,255,0.02);
+    transition: border-color 0.2s, background 0.2s;
+}
+.dsa-card-blue:hover   { border-color: rgba(59,130,246,0.35);  background: rgba(59,130,246,0.04);  }
+.dsa-card-emerald:hover{ border-color: rgba(16,185,129,0.35);  background: rgba(16,185,129,0.04);  }
+.dsa-card-violet:hover { border-color: rgba(139,92,246,0.35);  background: rgba(139,92,246,0.04);  }
+.dsa-card-amber:hover  { border-color: rgba(245,158,11,0.35);  background: rgba(245,158,11,0.04);  }
+.dsa-card-rose:hover   { border-color: rgba(244,63,94,0.35);   background: rgba(244,63,94,0.04);   }
+
+/* Icon inside DSA card */
+.dsa-icon {
+    width: 2.25rem; height: 2.25rem;
+    border-radius: 0.5rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s;
+}
+.dsa-icon-blue    { background: rgba(59,130,246,0.14); }
+.dsa-icon-emerald { background: rgba(16,185,129,0.14); }
+.dsa-icon-violet  { background: rgba(139,92,246,0.14); }
+.dsa-icon-amber   { background: rgba(245,158,11,0.14); }
+.dsa-icon-rose    { background: rgba(244,63,94,0.14);  }
+
+/* Complexity badge next to name */
+.complexity-badge {
+    font-size: 10px;
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+.complexity-blue    { color: #60a5fa; background: rgba(59,130,246,0.12);  }
+.complexity-emerald { color: #34d399; background: rgba(16,185,129,0.12);  }
+.complexity-violet  { color: #a78bfa; background: rgba(139,92,246,0.12);  }
+.complexity-amber   { color: #fbbf24; background: rgba(245,158,11,0.12);  }
+.complexity-rose    { color: #fb7185; background: rgba(244,63,94,0.12);   }
+
+/* ── Badges ──────────────────────────────────────────────────────────────── */
+.badge {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+}
+.badge-blue   { color: #60a5fa; background: rgba(59,130,246,0.1);  border-color: rgba(59,130,246,0.2);  }
+.badge-amber  { color: #fbbf24; background: rgba(245,158,11,0.1);  border-color: rgba(245,158,11,0.2);  }
+.badge-rose   { color: #fb7185; background: rgba(244,63,94,0.1);   border-color: rgba(244,63,94,0.2);   }
+.badge-emerald{ color: #34d399; background: rgba(16,185,129,0.1);  border-color: rgba(16,185,129,0.2);  }
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+.btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 8px 14px;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.15s, background 0.15s;
+}
+.btn:hover { opacity: 0.88; }
+.btn-blue   { background: #2563eb; color: #fff; }
+.btn-violet { background: #7c3aed; color: #fff; }
+.btn-red    { background: #be123c; color: #fff; }
+.btn-amber  { background: #d97706; color: #fff; }
+.btn-emerald{ background: #059669; color: #fff; }
+.btn-ghost  { background: rgba(255,255,255,0.05); color: #94a3b8; border: 1px solid rgba(255,255,255,0.08); }
+.btn.w-full { width: 100%; }
+
+/* ── Inputs / Selects ────────────────────────────────────────────────────── */
+.input {
+    display: block;
+    width: 100%;
+    background: #111827;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 0.5rem;
+    padding: 8px 12px;
+    font-size: 0.875rem;
+    color: #e2e8f0;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+}
+.input::placeholder { color: #4b5563; }
+.input:focus        { border-color: #3b82f6; }
+
+/* ── Graph canvas ────────────────────────────────────────────────────────── */
+#graph-canvas {
+    width: 100%;
+    display: block;
+    background: #080d1a;
+    border-radius: 0.75rem;
+    cursor: pointer;
+}
+
+/* ── BFS step animation ──────────────────────────────────────────────────── */
+.bfs-step {
+    opacity: 0;
+    transform: translateX(-14px);
+    animation: bfs-in 0.3s ease forwards;
+}
+@keyframes bfs-in { to { opacity: 1; transform: translateX(0); } }
+
+/* ── Rack pallets ────────────────────────────────────────────────────────── */
+.rack-pallet { transition: background 0.2s, border-color 0.2s; }
+.rack-pallet--top { animation: pallet-pop 0.3s ease; }
+@keyframes pallet-pop {
+    from { transform: translateY(-8px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* ── Toast ───────────────────────────────────────────────────────────────── */
+.toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right:  1.5rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none;
+    max-width: 320px;
+}
+.toast--visible { opacity: 1; transform: translateY(0); }
+.toast--success { background: #14532d; border: 1px solid #16a34a; color: #86efac; }
+.toast--error   { background: #4c0519; border: 1px solid #dc2626; color: #fca5a5; }
+
+/* ── Info box ────────────────────────────────────────────────────────────── */
+.info-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+}
+
+/* ── Legend lines (Network Map) ──────────────────────────────────────────── */
+.route-legend-line {
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: #475569;
+}
+.mst-legend-line {
+    display: inline-block;
+    width: 24px;
+    height: 2px;
+    background: #10b981;
+}
+
+/* ── Table ───────────────────────────────────────────────────────────────── */
+table { border-collapse: collapse; width: 100%; }

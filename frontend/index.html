@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Supply Chain Network Manager</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } }
+        };
+    </script>
+
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen">
+
+<!-- ── Header ────────────────────────────────────────────────────────────── -->
+<header class="header-glass sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center gap-4">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg logo-gradient flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                          d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-sm font-bold text-white leading-tight tracking-tight">Supply Chain Network Manager</h1>
+                <p class="text-[10px] text-slate-500 leading-tight">Distribution · Inventory Control · Route Optimization · Warehouse Ops</p>
+            </div>
+        </div>
+        <div class="flex-1"></div>
+        <div class="status-pill flex items-center gap-2">
+            <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse"></span>
+            <span class="text-xs text-slate-400 font-medium">API: localhost:8080</span>
+        </div>
+    </div>
+</header>
+
+<!-- ── Tab Navigation ────────────────────────────────────────────────────── -->
+<nav class="nav-bar">
+    <div class="max-w-7xl mx-auto px-6 flex overflow-x-auto">
+        <button type="button" data-tab="dashboard"  class="tab-btn">Dashboard</button>
+        <button type="button" data-tab="network"    class="tab-btn">Network Map</button>
+        <button type="button" data-tab="bfs"        class="tab-btn">Reach Analyzer</button>
+        <button type="button" data-tab="inventory"  class="tab-btn">Inventory</button>
+        <button type="button" data-tab="rack"       class="tab-btn">Pallet Rack</button>
+    </div>
+</nav>
+
+<!-- ── Main ──────────────────────────────────────────────────────────────── -->
+<main class="max-w-7xl mx-auto px-6 py-8">
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         DASHBOARD
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section id="section-dashboard" class="tab-section hidden">
+
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-white tracking-tight">Dashboard</h2>
+            <p class="text-slate-500 text-sm mt-1">Live overview of your distribution network, routes, costs and stock levels</p>
+        </div>
+
+        <!-- Stat cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+
+            <div class="stat-card">
+                <div class="stat-accent stat-accent-blue"></div>
+                <div class="flex items-start justify-between mb-4">
+                    <p class="text-xs text-slate-500 uppercase tracking-widest font-semibold">Distribution Hubs</p>
+                    <div class="stat-icon stat-icon-blue">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                        </svg>
+                    </div>
+                </div>
+                <p id="stat-warehouses" class="text-4xl font-bold text-white mb-1 tabular-nums">—</p>
+                <p class="text-xs text-slate-500">Active warehouses in network</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-accent stat-accent-violet"></div>
+                <div class="flex items-start justify-between mb-4">
+                    <p class="text-xs text-slate-500 uppercase tracking-widest font-semibold">Transit Routes</p>
+                    <div class="stat-icon stat-icon-violet">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                        </svg>
+                    </div>
+                </div>
+                <p id="stat-routes" class="text-4xl font-bold text-white mb-1 tabular-nums">—</p>
+                <p class="text-xs text-slate-500">Active connections between hubs</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-accent stat-accent-emerald"></div>
+                <div class="flex items-start justify-between mb-4">
+                    <p class="text-xs text-slate-500 uppercase tracking-widest font-semibold">Optimal Network Cost</p>
+                    <div class="stat-icon stat-icon-emerald">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                        </svg>
+                    </div>
+                </div>
+                <p id="stat-mst-cost" class="text-4xl font-bold text-white mb-1 tabular-nums">—</p>
+                <p class="text-xs text-slate-500">Minimum-cost spanning network</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-accent stat-accent-amber"></div>
+                <div class="flex items-start justify-between mb-4">
+                    <p class="text-xs text-slate-500 uppercase tracking-widest font-semibold">Inventory Status</p>
+                    <div class="stat-icon stat-icon-amber">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="16" height="16">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        </svg>
+                    </div>
+                </div>
+                <p id="stat-skus" class="text-4xl font-bold text-white mb-1 tabular-nums">—</p>
+                <p class="text-xs text-slate-500">Stock tracking across all hubs</p>
+            </div>
+
+        </div>
+
+        <!-- Platform Capabilities -->
+        <div class="panel">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h3 class="text-sm font-semibold text-white">Platform Capabilities</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Core modules driving your supply chain operations</p>
+                </div>
+                <span class="badge badge-blue">5 Modules</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+
+                <div class="dsa-card dsa-card-blue">
+                    <div class="dsa-icon dsa-icon-blue">
+                        <svg fill="none" stroke="#60a5fa" viewBox="0 0 24 24" width="17" height="17">
+                            <circle cx="5"  cy="12" r="2.5" stroke-width="2"/>
+                            <circle cx="19" cy="6"  r="2.5" stroke-width="2"/>
+                            <circle cx="19" cy="18" r="2.5" stroke-width="2"/>
+                            <path stroke-width="2" d="M7.2 11l9.5-4M7.2 13l9.5 4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-sm font-semibold text-blue-300">Distribution Network</span>
+                            <span class="complexity-badge complexity-blue">Graph</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">Model warehouses as connected hubs with real transit distances. Add, remove and reshape your logistics footprint instantly.</p>
+                    </div>
+                </div>
+
+                <div class="dsa-card dsa-card-emerald">
+                    <div class="dsa-icon dsa-icon-emerald">
+                        <svg fill="none" stroke="#34d399" viewBox="0 0 24 24" width="17" height="17">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-sm font-semibold text-emerald-300">Route Optimizer</span>
+                            <span class="complexity-badge complexity-emerald">Prim's MST</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">Finds the lowest-cost set of routes that keeps every hub connected — cut infrastructure spend without sacrificing coverage.</p>
+                    </div>
+                </div>
+
+                <div class="dsa-card dsa-card-violet">
+                    <div class="dsa-icon dsa-icon-violet">
+                        <svg fill="none" stroke="#a78bfa" viewBox="0 0 24 24" width="17" height="17">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-sm font-semibold text-violet-300">Reach Analyzer</span>
+                            <span class="complexity-badge complexity-violet">BFS</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">Traces delivery coverage from any warehouse — reveals which depots are reachable and in what delivery order.</p>
+                    </div>
+                </div>
+
+                <div class="dsa-card dsa-card-amber">
+                    <div class="dsa-icon dsa-icon-amber">
+                        <svg fill="none" stroke="#fbbf24" viewBox="0 0 24 24" width="17" height="17">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-sm font-semibold text-amber-300">Inventory Engine</span>
+                            <span class="complexity-badge complexity-amber">AVL Tree</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">Instant SKU lookup, update and deletion at every warehouse — performance stays fast as your catalogue grows.</p>
+                    </div>
+                </div>
+
+                <div class="dsa-card dsa-card-rose">
+                    <div class="dsa-icon dsa-icon-rose">
+                        <svg fill="none" stroke="#fb7185" viewBox="0 0 24 24" width="17" height="17">
+                            <rect x="4" y="5"  width="16" height="4" rx="1" stroke-width="2"/>
+                            <rect x="4" y="11" width="16" height="4" rx="1" stroke-width="2"/>
+                            <rect x="4" y="17" width="10" height="4" rx="1" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-sm font-semibold text-rose-300">Rack Manager</span>
+                            <span class="complexity-badge complexity-rose">Stack</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">Deep-lane pallet storage with instant load and retrieval — newest pallets surface first, keeping lanes efficient.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         NETWORK MAP
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section id="section-network" class="tab-section hidden">
+        <div class="mb-6">
+            <h2 class="text-2xl font-bold text-white tracking-tight">Network Map</h2>
+            <p class="text-slate-500 text-sm mt-1">Map your distribution hubs and transit routes, then compute the minimum-cost backbone network</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 panel p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <p class="text-sm font-semibold text-slate-200">Live Network Diagram</p>
+                    <div class="flex items-center gap-4 text-xs text-slate-500">
+                        <span class="flex items-center gap-1.5">
+                            <span class="route-legend-line"></span> Route
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <span class="mst-legend-line"></span> Optimal Path
+                        </span>
+                    </div>
+                </div>
+                <canvas id="graph-canvas"></canvas>
+                <p class="text-xs text-slate-600 mt-2 text-center">Click any hub to analyse its distribution reach</p>
+            </div>
+
+            <div class="flex flex-col gap-4">
+                <div class="panel p-4">
+                    <h3 class="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-3">Optimal Route Network</h3>
+                    <div class="flex justify-between text-sm mb-2">
+                        <span class="text-slate-400">Total Network Cost</span>
+                        <span id="mst-cost" class="text-emerald-300 font-bold">—</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-400">Optimised Routes</span>
+                        <span id="mst-edges" class="text-emerald-300 font-bold">—</span>
+                    </div>
+                </div>
+
+                <div class="panel p-4">
+                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Add Distribution Hub</h3>
+                    <input id="wh-name" type="text" placeholder="Hub name" class="input mb-2" />
+                    <input id="wh-location" type="text" placeholder="City, Region" class="input mb-3" />
+                    <button type="button" onclick="addWarehouse()" class="btn btn-blue w-full">Add Hub</button>
+                </div>
+
+                <div class="panel p-4">
+                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Remove Hub</h3>
+                    <div class="flex gap-2">
+                        <input id="wh-del-id" type="number" placeholder="Hub ID" class="input flex-1" />
+                        <button type="button" onclick="deleteWarehouse()" class="btn btn-red px-3">Remove</button>
+                    </div>
+                </div>
+
+                <div class="panel p-4">
+                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Add Transit Route</h3>
+                    <div class="flex gap-2 mb-2">
+                        <input id="rt-src" type="number" placeholder="From ID" class="input flex-1" />
+                        <input id="rt-dst" type="number" placeholder="To ID" class="input flex-1" />
+                    </div>
+                    <input id="rt-cost" type="number" placeholder="Distance (km)" class="input mb-3" />
+                    <button type="button" onclick="addRoute()" class="btn btn-violet w-full">Add Route</button>
+                </div>
+
+                <div class="panel p-4">
+                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Remove Route</h3>
+                    <div class="flex gap-2 mb-2">
+                        <input id="rt-del-src" type="number" placeholder="From ID" class="input flex-1" />
+                        <input id="rt-del-dst" type="number" placeholder="To ID" class="input flex-1" />
+                    </div>
+                    <button type="button" onclick="deleteRoute()" class="btn btn-red w-full">Remove Route</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         REACH ANALYZER (BFS)
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section id="section-bfs" class="tab-section hidden">
+        <div class="mb-6">
+            <h2 class="text-2xl font-bold text-white tracking-tight">Reach Analyzer</h2>
+            <p class="text-slate-500 text-sm mt-1">Select any distribution hub to see which warehouses it can reach and in what delivery order</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="panel p-5 h-fit">
+                <h3 class="text-xs font-semibold text-violet-400 uppercase tracking-wider mb-4">Starting Hub</h3>
+                <select id="bfs-select" title="Select starting distribution hub" class="input mb-4"></select>
+                <button type="button" onclick="runBFS()" class="btn btn-violet w-full">Analyse Reach</button>
+                <div class="mt-4 p-3 rounded-xl info-box">
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Starting from the selected hub, the system maps all reachable warehouses outward —
+                        nearest depots first, then their connections — giving you a clear delivery coverage map.
+                    </p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 panel p-5">
+                <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Coverage Report</h3>
+                <div id="bfs-result" class="min-h-32"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         INVENTORY MANAGER
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section id="section-inventory" class="tab-section hidden">
+        <div class="mb-6">
+            <h2 class="text-2xl font-bold text-white tracking-tight">Inventory Manager</h2>
+            <p class="text-slate-500 text-sm mt-1">Manage stock levels across all distribution centres with instant lookup, update and removal</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="flex flex-col gap-4">
+                <div class="panel p-4">
+                    <h3 class="text-xs font-semibold text-amber-400 uppercase tracking-wider mb-3">Distribution Centre</h3>
+                    <select id="inv-wh-select" title="Select distribution centre" onchange="InventoryUI.load(parseInt(this.value))" class="input"></select>
+                    <p class="text-xs text-slate-500 mt-2">
+                        Viewing: <span id="inv-wh-label" class="text-slate-300 font-medium">—</span>
+                    </p>
+                </div>
+
+                <div class="panel p-4">
+                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Add / Update Stock</h3>
+                    <input id="inv-sku" type="text" placeholder="SKU code (e.g. SKU-ELEC-001)" class="input mb-2" />
+                    <input id="inv-qty" type="number" min="0" placeholder="Quantity" class="input mb-3" />
+                    <button type="button" onclick="InventoryUI.addSku()" class="btn btn-amber w-full">Save Stock Entry</button>
+                </div>
+
+                <div class="panel p-4">
+                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Find Stock Item</h3>
+                    <div class="flex gap-2 mb-2">
+                        <input id="inv-search" type="text" placeholder="SKU code" class="input flex-1" />
+                        <button type="button" onclick="InventoryUI.searchSku()" class="btn btn-blue px-3">Search</button>
+                    </div>
+                    <button type="button"
+                            onclick="InventoryUI.load(parseInt(document.getElementById('inv-wh-select').value))"
+                            class="btn btn-ghost w-full text-xs">Clear Filter</button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 panel p-0 overflow-hidden">
+                <div class="px-5 py-4 border-b border-white/5 flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-slate-200">Stock Levels</h3>
+                    <span class="badge badge-amber">Auto-sorted by SKU</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-white/5 text-slate-500 text-xs uppercase tracking-wider">
+                                <th class="px-5 py-3 text-left font-medium">#</th>
+                                <th class="px-5 py-3 text-left font-medium">SKU Code</th>
+                                <th class="px-5 py-3 text-left font-medium">Quantity</th>
+                                <th class="px-5 py-3 text-left font-medium">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inv-tbody">
+                            <tr>
+                                <td colspan="4" class="text-center text-slate-500 py-10 text-sm">
+                                    Select a distribution centre to view stock levels
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         PALLET RACK
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section id="section-rack" class="tab-section hidden">
+        <div class="mb-6">
+            <h2 class="text-2xl font-bold text-white tracking-tight">Pallet Rack</h2>
+            <p class="text-slate-500 text-sm mt-1">Manage deep-lane pallet storage at each distribution centre — most recently loaded pallets are retrieved first</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="flex flex-col gap-4">
+                <div class="panel p-4">
+                    <h3 class="text-xs font-semibold text-rose-400 uppercase tracking-wider mb-3">Distribution Centre</h3>
+                    <select id="rack-wh-select" title="Select distribution centre" onchange="RackUI.load(parseInt(this.value))" class="input"></select>
+                </div>
+
+                <div class="panel p-4">
+                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Load Pallet</h3>
+                    <input id="rack-pallet-input" type="text" placeholder="Pallet ID (e.g. PLT-KHI-001)" class="input mb-3" />
+                    <button type="button" onclick="RackUI.push()" class="btn btn-emerald w-full">Load to Rack</button>
+                </div>
+
+                <div class="panel p-4">
+                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Retrieve Pallet</h3>
+                    <p class="text-xs text-slate-500 mb-3">Retrieves the most recently loaded pallet from the lane.</p>
+                    <button type="button" onclick="RackUI.pop()" class="btn btn-red w-full">Retrieve from Rack</button>
+                </div>
+
+                <div class="panel p-4">
+                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Lane Depth</h3>
+                    <p id="rack-size" class="text-4xl font-bold text-rose-400 tabular-nums mt-1">—</p>
+                    <p class="text-xs text-slate-500 mt-1">pallets currently loaded</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 panel p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-semibold text-slate-200">Rack Lane</h3>
+                    <span class="badge badge-rose">Newest pallet first</span>
+                </div>
+                <div id="rack-visual" class="min-h-48"></div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ── Toast ──────────────────────────────────────────────────────────────── -->
+<div id="toast" class="toast toast--success" role="status" aria-live="polite"></div>
+
+<!-- ── Scripts ────────────────────────────────────────────────────────────── -->
+<script src="js/api.js"></script>
+<script src="js/graph.js"></script>
+<script src="js/inventory.js"></script>
+<script src="js/rack.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
